@@ -1,0 +1,15 @@
+#navigation {
+ position: fixed;
+ top: 0; left: 0; right: 0; height: 2.0em;
+ border-bottom: 0.6em none #ACA250;
+}
+#main {
+ position: fixed;
+ top: 2.6em; left: 0; bottom: 0; right: 0;
+ overflow: auto;
+ padding: 0 0.5em;
+}
+#navigation P {
+ text-align: center;
+ margin: 0;
+}

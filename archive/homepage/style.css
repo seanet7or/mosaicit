@@ -1,0 +1,31 @@
+@charset "ISO-8859-1";
+body {
+  font-family:		sans-serif;
+  color:		black;
+  background-color:	white;
+}
+
+img {
+  border-style:		none;
+}
+
+a:link {
+  color:		#0000ff;
+}
+
+a:visited {
+  color:		#551a8b;
+}
+
+a:active {
+  color:		#ff0000;
+}
+
+TH.Title { background-color: #A0E0A0}
+TD.Item { background-color: #E8E8E8}
+
+.archive {
+  padding: 0.6em;
+  background: #edf4fa;
+  border-left: 4px solid #32658a;
+}
