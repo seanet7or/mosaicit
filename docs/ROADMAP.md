@@ -6,11 +6,11 @@ Die Schritte 1 und 2 betreffen die Bereinigung des Altbestands und die Dokumenta
 
 ## Schritt 3 – Bestehende Anwendung bauen und prüfen
 
-**Schritt 3.1 ist abgeschlossen.** Der [Umgebungstest](../tests/qt-smoke/CMakeLists.txt) läuft mit MSVC 2022 und Qt 6.12.1 für Windows x64 in Debug und Release. Die [Build-Anleitung](BUILD.md) dokumentiert die geprüften Werkzeuge und Befehle.
+**Schritte 3.1 und 3.2 sind abgeschlossen.** Der [Umgebungstest](../tests/qt-smoke/CMakeLists.txt) und die [Anwendung](../CMakeLists.txt) laufen mit MSVC 2022 und Qt 6.12.1 für Windows x64 in Debug und Release. Die [Build-Anleitung](BUILD.md) dokumentiert die geprüften Werkzeuge, Befehle und Ergebnisse.
 
-In Schritt 3.2 folgt der erste Build der Anwendung mit CMake und Qt 6. Für den Vergleich mit späteren Versionen sind vier Ergebnisse wichtig.
+**Als Nächstes folgt Schritt 3.3 mit der Bilddatenbank.** Vor dem ersten Vergleich die Stream-Version untersuchen und ausschließlich mit Testkopien arbeiten. Für den Vergleich mit späteren Versionen sind vier Ergebnisse wichtig.
 
-1. **Build wiederholen können.** Qt-Version, Compiler, Architektur, Befehle und benötigte Plugins dokumentieren. Das [Visual-Studio-Projekt](../MosaicIt.vcxproj) enthält feste Pfade für Qt 5.7 und MSVC 2015 x64. Im [qmake-Projekt](../MosaicIt.pro) stehen noch Verweise auf entfernte Debug-Dateien. Die für den gewählten Build nötigen Korrekturen getrennt von Funktionsänderungen halten. Aus einem frischen Arbeitsverzeichnis bauen und die Anwendung auch aus einem anderen Verzeichnis mit Leerzeichen starten.
+1. **Build wiederholen können.** Geprüft. Ein frischer Export der Git-Dateien genügte für den Release-Build. Quellpfad, Buildpfad und abweichendes Startverzeichnis enthielten Leerzeichen. Der [Starttest](../tests/startup.cpp) prüft das Hauptfenster, seine Ressourcen, die Übersetzung und die beiden Hilfesammlungen.
 2. **Datenbank lesen und schreiben.** Eine Kopie einer historischen `.mib` im Format MIDB 1.0 mit [PictureDatabase](../picturedatabase.cpp) und [PictureInfo](../pictureinfo.cpp) einlesen. Anzahl, Dateinamen, Farben und Maße stichprobenartig prüfen. Alte absolute Pfade nur in einer Testkopie anpassen. Mit selbst erzeugten Bildern zusätzlich eine Datenbank anlegen, erneut öffnen und nach einer Änderung aktualisieren. Fehlende, doppelte und unlesbare Bilder getrennt testen.
 3. **Mosaik vergleichen.** Für einen kleinen Satz einfarbiger Kacheln Quellbild, Reihenfolge, Kachelmaße, Anzahl, Beschnitt, Überblendung, Mindestabstand und Wiederholungsgrenze festhalten. Erwartete Kacheln und Ausgabegröße prüfen. Historische Beispielbilder zusätzlich visuell vergleichen, soweit Motiv und Einstellungen bekannt sind. Bei unbekannten Parametern dienen sie nur der Orientierung. Für spätere Vergleiche Laufzeit und maximalen Speicherbedarf auf demselben Rechner erfassen.
 4. **Fehler und Abbruch prüfen.** Bei leerer Datenbank, einem einzigen Bild, unerfüllbaren Kachelregeln, ungültigem Ziel und Abbruch per Esc oder Fensterkreuz muss der Zustand nachvollziehbar sein. Vorhandene Zieldateien besonders schützen. [NewDatabaseDlg](../newdatabasedlg.cpp) öffnet das Ziel bereits vor dem Aufbau zum Schreiben und entfernt es wieder. Überschreiben und Abbruch deshalb ausschließlich mit entbehrlichen Testdateien prüfen. Den Dialog für ein Ersatzziel im [Render-Thread](../rendermosaicthread.cpp) auf sichere Ausführung im GUI-Thread prüfen.
@@ -23,7 +23,7 @@ Für lokale Vergleiche liegen die historische Datenbank und die Referenzbilder u
 
 | Vorhaben | Woran sich der Nutzen prüfen lässt |
 |---|---|
-| CMake und Qt 6 | Buildsystem und Qt-Wechsel möglichst getrennt erproben. Anwendung, Übersetzung und Hilfe aus einem frischen Verzeichnis starten. Den Vergleich aus Schritt 3 wiederholen. |
+| Paket für Windows x64 | Die in Schritt 3.2 geprüfte Anwendung mit Qt-Laufzeit, Plugins, Übersetzung und Hilfe ausliefern. Auf einem Rechner ohne Qt-SDK starten und den Vergleich aus Schritt 3 wiederholen. |
 | Datenbank und parallele Bildanalyse | Erst die gemeinsame Bearbeitung der Dateiliste beim Indexieren und die Abbruchlogik prüfen. Danach mit begrenzter Parallelität messen, ob die Analyse schneller wird und Reihenfolge, Farben und Abbruchverhalten erhalten bleiben. |
 | Schnellere Farbsuche | Die aktuelle Suche vergleicht je Position die Summe der absoluten RGB-Differenzen. Eine optimierte Suche muss bei Gleichstand dieselbe erste zulässige Kachel wählen und beide Wiederholungsregeln einhalten. Änderungen am Farbmodell separat bewerten. |
 | Oberfläche und Export | Mit einer Ergebnisvorschau, einer Dateisuche und wählbarer Ausgabequalität beginnen. Bedienung per Tastatur, deutsche und englische Texte sowie verständliche Fehlerfälle prüfen. Die historischen Wünsche stehen unten. |
@@ -42,7 +42,7 @@ Die vier folgenden Tabellen bilden alle 55 Einträge der historischen Aufgabenli
 | 1 | Falsch einsortiertes Bild | Geklärt. Laut damaliger Analyse trug ein GIF die Endung JPG. Als Testfall für die Bildprüfung behalten. |
 | 2 | Keine zulässige Kachel gefunden | Umgesetzt. `8d70689` korrigiert die Hinweise zu Mindestabstand und Wiederholungen. Automatisches Anpassen blieb ein eigener Wunsch. |
 | 3 | Verzeichnis als Ausgabedatei | Umgesetzt. `NewDatabaseDlg::buildButtonPressed` und `CreateMosaicDlg::nextBnPressed` prüfen `isDir()`. |
-| 4 | Start mit abweichendem Arbeitsverzeichnis | Teilweise. Logo als Qt-Ressource und Übersetzung relativ zum Programmordner. Dialogsymbole verwenden noch relative Pfade. |
+| 4 | Start mit abweichendem Arbeitsverzeichnis | Geprüft in Schritt 3.2. Logo und Dialogsymbole sind Qt-Ressourcen. Übersetzung und Hilfe werden relativ zum Programmordner gefunden. |
 
 ### Aufgaben für Version 1.0 · 39 Einträge
 

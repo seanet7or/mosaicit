@@ -2,7 +2,7 @@
 
 ## Geprüfte Windows-x64-Umgebung
 
-Am 29. Dezember 2026 wurde auf Windows 11 Pro x64 der eigenständige [Qt-Umgebungstest](../tests/qt-smoke/CMakeLists.txt) mit C++17 in Debug und Release gebaut und ausgeführt. **MosaicIt! selbst ist noch nicht auf Qt 6 portiert.** Die folgenden CMake-Befehle beziehen sich ausschließlich auf das Testprojekt.
+Am 29. Dezember 2026 wurden MosaicIt! und der eigenständige [Qt-Umgebungstest](../tests/qt-smoke/CMakeLists.txt) auf Windows 11 Pro x64 in Debug und Release gebaut und gestartet. Für die Anwendung ist die [CMakeLists.txt im Projektstamm](../CMakeLists.txt) maßgeblich. Die früheren Qt-5-Projekte bleiben als Referenz erhalten.
 
 | Werkzeug | Geprüfte Version und Ort auf der Entwicklungs-VM |
 | --- | --- |
@@ -26,9 +26,40 @@ cmd.exe /d /k C:\development\tools\Qt\MosaicIt-x64.cmd
 
 Dieses lokale Skript lädt `VsDevCmd.bat` für x64 und setzt `QTDIR`, `CMAKE_PREFIX_PATH` und `PATH` nur in dieser Sitzung. Der globale Suchpfad und die Android-Werkzeuge bleiben unverändert. In Qt Creator ist das Kit **Desktop Qt 6.12.1 MSVC2022 64bit** mit Ninja und dem CMake der Build Tools registriert. Seine Erkennung wurde mit einem frischen Profil geprüft.
 
-Auf anderen Rechnern eine x64-Entwicklerkonsole für Visual Studio 2022 mit CMake ab 3.25 und Ninja verwenden. `CMAKE_PREFIX_PATH` auf das Verzeichnis des passenden Qt-6.12-Desktop-Kits setzen. Die Testkonfiguration benötigt Core, Gui, Widgets, Test und LinguistTools.
+Auf anderen Rechnern eine x64-Entwicklerkonsole für Visual Studio 2022 mit CMake ab 3.25 und Ninja verwenden. `CMAKE_PREFIX_PATH` auf das Verzeichnis des passenden Qt-6.12-Desktop-Kits setzen. Für die Anwendung und die Tests werden Core, Gui, Widgets, Test, Help, LinguistTools und ToolsTools mit `qhelpgenerator` sowie Qt Assistant benötigt.
 
-### Umgebungstest wiederholen
+## MosaicIt! bauen und starten
+
+Im Projektstamm in der aktivierten Eingabeaufforderung ausführen. CMake verlangt Windows, MSVC v143, x64 und Qt 6.12.x. Der Build verwendet C++17. Die Tests brauchen eine interaktive Windows-Sitzung.
+
+```bat
+cmake -S . -B build\qt6-x64 -G "Ninja Multi-Config"
+cmake --build build\qt6-x64 --config Release --parallel 2
+ctest --test-dir build\qt6-x64 -C Release --output-on-failure
+cmake --build build\qt6-x64 --config Debug --parallel 2
+ctest --test-dir build\qt6-x64 -C Debug --output-on-failure
+```
+
+Zum Starten im Explorer `build\qt6-x64\bin\Release\MosaicIt.cmd` doppelt anklicken. Der generierte Starter ergänzt den Pfad zum Qt-Kit für diesen Programmstart. In der aktivierten Konsole kann man auch direkt `build\qt6-x64\bin\Release\MosaicIt.exe` ausführen. Für Debug im Pfad `Release` durch `Debug` ersetzen.
+
+### Was zum Entwicklungsbuild gehört
+
+- **Oberfläche.** CMake erzeugt Code für die zehn Formulare und die Qt-Metaobjekte. Logo und Fenstersymbole sind eingebettet. Die Windows-EXE-Dateien erhalten zusätzlich ihr Symbol über den Ressourcencompiler.
+- **Übersetzung.** `lrelease` erzeugt `mosaicit_de.qm` neben der Anwendung. Die Anwendung lädt sie bei deutscher Systemsprache. Englische Texte sind im Programm enthalten. Die Standarddialoge verwenden `qtbase` aus dem Übersetzungsverzeichnis des Qt-Kits.
+- **Handbücher.** [Manuals.cmake](../cmake/Manuals.cmake) erzeugt aus den historischen Quellen mit `qhelpgenerator` je eine `.qch` und `.qhc` für Deutsch und Englisch. Die Paare bleiben zusammen in `help\` neben der EXE. [starthelp.exe](../starthelp/main.cpp) sucht auf deutschen Systemen zuerst nach `doc_de`, sonst nach `docengl`. Qt Assistant kann neben dem Helfer oder im Qt-Kit liegen.
+- **Laufzeit.** Die Entwicklungsumgebung liefert Qt-DLLs und Plugins. Benötigt werden insbesondere die Windows-Plattform, JPEG und für Qt Help der SQLite-Treiber, jeweils passend zur Konfiguration. Zum Verteilen auf einen Rechner ohne SDK muss die Laufzeit gesondert paketiert und getestet werden.
+
+### Prüfergebnisse für Schritt 3.2
+
+Der [Starttest](../tests/startup.cpp) läuft in einem anderen Arbeitsverzeichnis mit Leerzeichen und eigenen temporären Einstellungen. Er öffnet das originale Hauptfenster, prüft Logo, Symbol und englische Schaltflächen, lädt Deutsch und schließt das Fenster über „Beenden“. Er liest aus beiden Hilfesammlungen die Startseite, das Stylesheet und das Logo. Die Protokolle stehen unter `build\qt6-x64\Working directory with spaces\startup-Release.txt` und `startup-Debug.txt`.
+
+Auf der VM bestanden beide Konfigurationen den Starttest. Zusätzlich wurde MosaicIt! in Debug und Release über `MosaicIt.cmd` gestartet. Alle sechs Schaltflächen erschienen auf Deutsch. „Hilfe“ öffnete die deutsche Startseite im Qt Assistant. `dumpbin /headers` bestätigte `8664 machine (x64)` und das Windows-GUI-Subsystem für `MosaicIt.exe` und `starthelp.exe`. Eine absichtlich gewählte Win32-Konfiguration wurde von CMake abgewiesen.
+
+Ein frischer Release-Build aus den Git-Dateien bestand denselben Test. Auch der direkte Start mit Leerzeichen in Quell-, Build- und Arbeitsverzeichnis funktionierte. In einer separaten Kopie ohne `mosaicit_de.qm` und ohne deutsche Hilfesammlung erschienen die sechs Schaltflächen auf Englisch. „Help“ öffnete das englische Handbuch.
+
+Die [Prüfung mit Bilddatenbanken und Mosaiken](#erster-kontrollierter-funktionstest-der-anwendung-nach-dem-portieren) steht noch aus. **Ausschließlich mit Kopien und neuen Zieldateien arbeiten.**
+
+## Separaten Umgebungstest aus Schritt 3.1 wiederholen
 
 Die folgenden Befehle im Projektstamm in der aktivierten Konsole ausführen. Für beide Tests wird eine interaktive Windows-Sitzung benötigt. Das Fenster schließt sich selbst.
 
@@ -60,7 +91,7 @@ cmake --build build\qt-smoke-embedded --parallel 2
 
 ## Historische Projektdateien für Qt 5
 
-Dieser Abschnitt rekonstruiert den Stand `1be81f0` vom 5. Januar 2017. Die Befehle für Qt 5 setzen eine separate historische Umgebung voraus. Auf der aktuellen VM ist Qt 6 eingerichtet.
+Dieser Abschnitt rekonstruiert den Stand `1be81f0` vom 5. Januar 2017. Alle folgenden Angaben zu Qt 5, Hilfepfaden und GUI-Ressourcen beziehen sich auf eine separate Arbeitskopie dieses Commits mit historischer Umgebung. Auf der aktuellen VM ist Qt 6 eingerichtet.
 
 Für den ersten Versuch eignet sich die Visual-Studio-Lösung, wenn die historische Umgebung verfügbar ist. Das qmake-Projekt enthält noch zwei Verweise auf gelöschten Programmcode. Die [Architektur](ARCHITEKTUR.md) beschreibt den Ablauf und die bekannten Risiken.
 

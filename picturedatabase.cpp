@@ -22,6 +22,8 @@
 #include <QDataStream>
 #include <QDebug>
 
+#include <limits>
+
 #define FILE_ID     0x4D494442
 
 bool PictureDatabase::toFile(const QString &file)
@@ -30,7 +32,11 @@ bool PictureDatabase::toFile(const QString &file)
     quint32 identifier = FILE_ID;
     quint32 majorVersion = 1;
     quint32 minorVersion = 0;
-    quint32 entryCount = this->m_pictureInfo->size();
+    // Qt 6 uses qsizetype, but MIDB 1.0 stores a 32-bit entry count.
+    if (size() > std::numeric_limits<quint32>::max()) {
+        return false;
+    }
+    const auto entryCount = static_cast<quint32>(size());
     QFile outFile(file);
     if (!outFile.open(QIODevice::WriteOnly)) {
         qDebug() << ("  unable to open file");
@@ -42,7 +48,7 @@ bool PictureDatabase::toFile(const QString &file)
     out << minorVersion;
     out << this->m_name;
     out << entryCount;
-    for (int i = 0; i < this->m_pictureInfo->size(); i++) {
+    for (quint32 i = 0; i < entryCount; i++) {
         this->m_pictureInfo->at(i)->toStream(out);
     }
     outFile.close();
@@ -276,7 +282,7 @@ void PictureDatabase::processProgressFromThread(float percent)
     emit this->processProgress(percent);
 }
 
-int PictureDatabase::size()
+qsizetype PictureDatabase::size() const
 {
     return this->m_pictureInfo->size();
 }

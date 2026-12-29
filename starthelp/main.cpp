@@ -15,56 +15,40 @@
 ***************************************************************************************************/
 
 #include <QtCore/QCoreApplication>
+#include <QLibraryInfo>
 #include <QLocale>
+#include <QStandardPaths>
 #include <QString>
-#include <QFile>
+#include <QFileInfo>
 #include <QProcess>
 #include <QDebug>
 
-#define HELP_DIR            "help/"
-#define HELPFILENAME_BASE   "doc_"
-#define HELPFALLBACKFILE    "docengl.qhc"
+static bool hasManual(const QString &base)
+{
+    return QFileInfo(base + ".qhc").isFile() && QFileInfo(base + ".qch").isFile();
+}
 
 int main(int argc, char *argv[])
 {
     QCoreApplication a(argc, argv);
 
-    QString helpFile = a.applicationDirPath();
-    helpFile += "/";
-    helpFile += HELP_DIR;
-    helpFile += HELPFILENAME_BASE;
-    QString isoLocale;
-    switch (QLocale::system().language()) {
-    case QLocale::German:
-        isoLocale = "de";
-        break;
-    default:
-        isoLocale = "en";
-        break;
+    const QString appDir = a.applicationDirPath();
+    const QString helpDir = appDir + "/help/";
+    QString manual = helpDir + "docengl";
+    if (QLocale::system().language() == QLocale::German && hasManual(helpDir + "doc_de")) {
+        manual = helpDir + "doc_de";
+    }
+    if (!hasManual(manual)) {
+        qCritical() << "No complete help collection found in" << helpDir;
+        return 1;
     }
 
-    helpFile += isoLocale;
-    helpFile += ".qhc";
-
-    //qDebug() << helpFile;
-
-    if (!QFile::exists(helpFile)) {
-        helpFile = a.applicationDirPath() + "/" + HELP_DIR + HELPFALLBACKFILE;
+    const QString assistant = QStandardPaths::findExecutable(
+        "assistant", {appDir, QLibraryInfo::path(QLibraryInfo::BinariesPath)});
+    if (assistant.isEmpty()
+        || !QProcess::startDetached(assistant, {"-collectionFile", manual + ".qhc"}, appDir)) {
+        qCritical() << "Could not start Qt Assistant" << assistant;
+        return 2;
     }
-
-    QString command;
-    QString args;
-#ifdef Q_OS_WIN32
-    command = QString("\"") + a.applicationDirPath() + "/assistant.exe" + QString("\"");
-    args =  " -collectionFile " + QString("\"") + helpFile + "\"";
-#endif
-#ifdef Q_OS_LINUX
-    command = "\"" + a.applicationDirPath() + "/assistant" + QString("\"");
-    args = " -collectionFile" + QString("\"") + helpFile + "\"";
-#endif
-
-    command += args;
-    QProcess::startDetached(command);
-
-    //return a.exec();
+    return 0;
 }

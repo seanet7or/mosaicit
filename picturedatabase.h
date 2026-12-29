@@ -41,7 +41,7 @@ public:
     QString name();
     void cancelIndexing();
     void clearPictureInfo();
-    int size();
+    qsizetype size() const;
     PictureInfo *pictureAt(int index);
     void removeEntry(int index);
 	void removeEntry(const QString &file);

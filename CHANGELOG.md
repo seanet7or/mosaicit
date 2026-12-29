@@ -2,13 +2,16 @@
 
 ## Unveröffentlicht
 
+- Die Anwendung und `starthelp.exe` mit [CMake](CMakeLists.txt) auf MSVC 2022 und Qt 6.12 für Windows x64 portiert. Ein [Starttest](tests/startup.cpp) prüft das Hauptfenster, die Symbole, die deutsche Übersetzung und beide Handbücher.
+- Die Dialogsymbole wie das Logo als Ressourcen eingebettet, den Start von Qt Assistant für Pfade mit Leerzeichen korrigiert und einen lokalen Starter `MosaicIt.cmd` für die Entwicklungsumgebung ergänzt.
+- Die Anzahl der Datenbankeinträge im Speicher an die Qt-6-Container angepasst. Vor dem Schreiben prüft MosaicIt!, ob die Anzahl in das bisherige 32-Bit-Feld des MIDB-Formats passt.
 - Einen eigenständigen [Umgebungstest für Windows x64](tests/qt-smoke/CMakeLists.txt) hinzugefügt. Er prüft Qt Widgets, Ressourcen und JPEG mit MSVC 2022 und Qt 6.12 in Debug und Release.
 - Die historische Homepage mit den drei Beispielbildern unter [archive/homepage](archive/homepage/index.html) aufgenommen. Die Archivfassung enthält Bildbeschreibungen, einen Hinweis auf das Jahr 2010 und keine aktiven externen Links oder persönliche Kontaktadresse.
 - Den GPL-v2-Lizenztext aus der ursprünglichen Distribution als [COPYING](COPYING) ergänzt.
 - [Build-Anleitung](docs/BUILD.md), [Architekturbeschreibung](docs/ARCHITEKTUR.md) und [Roadmap](docs/ROADMAP.md) erstellt. Die Roadmap ordnet die 55 Einträge der damaligen Aufgabenliste ein.
 - Private Bildbestände, lokale Einstellungen und generierte Dateien über [.gitignore](.gitignore) vom normalen Hinzufügen zu Git ausgeschlossen.
 
-Die Wiederaufnahme ändert bislang weder den Programmcode noch das Datenbankformat.
+Das Lesen und Schreiben historischer Datenbanken mit der neuen Qt-Version steht zur Prüfung aus. Die Versionskennung der Dateien bleibt MIDB 1.0.
 
 ## 5. Januar 2017 · Windows-Entwicklungsstand
 

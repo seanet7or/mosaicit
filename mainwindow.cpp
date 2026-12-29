@@ -18,9 +18,12 @@
 #include "ui_mainwindow.h"
 
 #include <QMessageBox>
+#include <QApplication>
+#include <QDir>
 #include <QFileDialog>
 #include <QCloseEvent>
 #include <QProcess>
+#include <QStandardPaths>
 #include <QDebug>
 #include "newdatabasedlg.h"
 #include "builddatabasedlg.h"
@@ -99,11 +102,11 @@ void MainWindow::changeEvent(QEvent *e)
 
 void MainWindow::helpBnClicked()
 {
-    QString command;
-#ifdef Q_OS_WIN32
-    command = QString("\"") + qApp->applicationDirPath() + "/starthelp.exe" + QString("\"");
-#endif
-    QProcess::startDetached(command);
+    const QString appDir = QApplication::applicationDirPath();
+    const QString helper = QStandardPaths::findExecutable("starthelp", {appDir});
+    if (helper.isEmpty() || !QProcess::startDetached(helper, {}, appDir)) {
+        qWarning() << "Could not start the help launcher in" << appDir;
+    }
 }
 
 void MainWindow::createDatabaseBnClicked()

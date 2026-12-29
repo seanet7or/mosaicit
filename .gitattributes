@@ -1,0 +1,5 @@
+# The original Windows sources are stored with CRLF in Git.
+*.cpp whitespace=cr-at-eol
+*.h   whitespace=cr-at-eol
+*.ui  whitespace=cr-at-eol
+*.qrc whitespace=cr-at-eol

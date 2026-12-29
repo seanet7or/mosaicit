@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/">
         <file alias="mosaicit_logo3.jpg">res/mosaicit_logo3.jpg</file>
+        <file>ico_src/256_32.png</file>
     </qresource>
 </RCC>

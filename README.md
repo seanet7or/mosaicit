@@ -10,7 +10,9 @@ Die drei Bilder stammen von der [Homepage zu Version 1.0](archive/homepage/index
 
 ## Aktueller Stand
 
-Der letzte Programmstand stammt vom 5. Januar 2017 (`1be81f0`). Die Windows-x64-Umgebung mit MSVC 2022 und Qt 6.12.1 hat den [separaten Umgebungstest](tests/qt-smoke/CMakeLists.txt) in Debug und Release bestanden. **Der Build von MosaicIt! selbst steht noch aus.** Die [Build-Anleitung](docs/BUILD.md) beschreibt die getestete Umgebung, die historischen Projekte und einen ersten Funktionstest mit zwei selbst erstellten Bildern.
+**MosaicIt! startet unter Windows x64 mit MSVC 2022 und Qt 6.12.1.** Der [CMake-Build](CMakeLists.txt) basiert auf dem Programmstand vom 5. Januar 2017 (`1be81f0`). In Debug und Release sind Hauptfenster, Ressourcen, deutsche Übersetzung und die beiden Handbücher geprüft. Tests mit historischen Bilddatenbanken und ein Vergleich der gerenderten Mosaike stehen noch aus.
+
+Die [Build-Anleitung](docs/BUILD.md) zeigt die Einrichtung und die Testbefehle. Nach dem Release-Build startet `build\qt6-x64\bin\Release\MosaicIt.cmd` die Anwendung auf dem Entwicklungsrechner auch per Doppelklick. Für die Weitergabe an andere Rechner gibt es noch kein neues Installationspaket.
 
 ## So entsteht ein Mosaik
 
@@ -24,7 +26,7 @@ Die Datenbank enthält Dateipfade und Bildmerkmale. Die Fotos müssen am gespeic
 
 | Dokument | Inhalt |
 | --- | --- |
-| [Windows-Build und erster Test](docs/BUILD.md) | Qt, Visual Studio, qmake, Übersetzungen und Hilfe |
+| [Windows-Build und erster Test](docs/BUILD.md) | CMake, Qt 6, MSVC 2022, Übersetzungen, Hilfe und historische Build-Wege |
 | [Architektur](docs/ARCHITEKTUR.md) | Programmablauf, Datenformat, Kachelauswahl und technische Risiken |
 | [Roadmap](docs/ROADMAP.md) | Nächste Schritte und Abgleich mit den 55 historischen Aufgaben |
 | [Änderungsverlauf](CHANGELOG.md) | Version 1.0, spätere Entwicklung und Wiederaufnahme |

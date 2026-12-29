@@ -27,13 +27,15 @@ int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
 
-	QTranslator qtTranslator;
-    qtTranslator.load("qt_" + QLocale::system().name(),
-                      QLibraryInfo::location(QLibraryInfo::TranslationsPath));
-    a.installTranslator(&qtTranslator);
-	 QTranslator myappTranslator;
-    myappTranslator.load(a.applicationDirPath() + "/mosaicit_" + QLocale::system().name());
-    a.installTranslator(&myappTranslator);
+    const QString locale = QLocale::system().name();
+    QTranslator qtTranslator;
+    if (qtTranslator.load("qtbase_" + locale, QLibraryInfo::path(QLibraryInfo::TranslationsPath))) {
+        a.installTranslator(&qtTranslator);
+    }
+    QTranslator myappTranslator;
+    if (myappTranslator.load("mosaicit_" + locale, a.applicationDirPath())) {
+        a.installTranslator(&myappTranslator);
+    }
 
 	if (!AppSettings::init())
 	{

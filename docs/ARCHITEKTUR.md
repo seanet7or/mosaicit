@@ -2,13 +2,15 @@
 
 MosaicIt! ist eine lokale C++-Anwendung mit Qt Widgets. Sie analysiert die Fotos in einem Ordner und speichert deren Eigenschaften in einer `.mib`-Datei. Beim Rendern sucht sie für jedes Feld eines Ausgangsbildes das farblich passendste Foto und lädt es von seinem ursprünglichen Pfad. **Die Datenbank enthält keine Kopien der Bilder.** Nach dem Verschieben der Fotos müssen die Einträge angepasst oder neu angelegt werden.
 
-Diese Beschreibung bezieht sich auf den Quellstand `1be81f0`. [Build und Funktionstest](BUILD.md) beschreiben den Einstieg unter Windows.
+Die Qt-6-Portierung baut auf dem Quellstand `1be81f0` auf. [Build und Funktionstest](BUILD.md) beschreiben den Einstieg unter Windows.
 
 ## Einstieg und Zuständigkeiten
 
 [main.cpp](../main.cpp) erzeugt die `QApplication`, installiert die Übersetzer und initialisiert [AppSettings](../appsettings.cpp). Die Anwendung verwendet `QSettings` unter der Organisation `mosaicit.de` und dem Namen `MosaicIt`. Die Dialoge speichern dort unter anderem Fensterposition, zuletzt verwendete Pfade und Renderoptionen. Schlägt das Anlegen des Einstellungsverzeichnisses fehl, endet `main` mit Code 2.
 
 [MainWindow](../mainwindow.cpp) steuert den Ablauf über modale Dialoge. Die `.ui`-Dateien beschreiben die Oberfläche. Die gleichnamigen C++-Klassen übernehmen Eingabeprüfung und Ablaufsteuerung.
+
+Logo und Fenstersymbole sind Qt-Ressourcen. Die deutsche Übersetzung liegt neben der Anwendung. Für die Hilfe startet das Hauptfenster [starthelp.exe](../starthelp/main.cpp) aus dem Programmordner. Der Helfer wählt die Sammlung in `help/` und öffnet sie im Qt Assistant.
 
 | Vorgang | Einstieg in den Code | Aufgabe |
 | --- | --- | --- |
@@ -21,7 +23,7 @@ Beim Bearbeiten löscht `removeEntry` den Datenbankeintrag aus dem Speicher. Die
 
 ## Bildanalyse und Datenbank
 
-[PictureDatabase](../picturedatabase.cpp) verwaltet einen `QVector<PictureInfo*>` und zwei Arbeitsthreads. Der Dialog erhält Fortschritt und Abschluss über Qt-Signale.
+[PictureDatabase](../picturedatabase.cpp) verwaltet einen `QVector<PictureInfo*>` und zwei Arbeitsthreads. Der Dialog erhält Fortschritt und Abschluss über Qt-Signale. Die Containergröße ist unter Qt 6 auf x64 ein `qsizetype`. Vor dem Öffnen einer Ausgabedatei prüft `toFile`, ob die Anzahl ins Feld `quint32` passt. Viele Schleifen und Einzelzugriffe verwenden weiterhin `int`.
 
 1. [IndexFilesThread](../indexfilesthread.cpp) sucht auf Wunsch rekursiv nach `*.jpg`, `*.jpeg`, `*.png` und `*.bmp`. Jeder Treffer erhält einen bereinigten Pfad mit den Trennzeichen des Systems. Die Dateiauswahl für einzelne Bilder führt zusätzlich XPM auf und verwendet einen anderen Filter.
 2. [ProcessImagesThread](../processimagesthread.cpp) liest die Fotos nacheinander mit `QImage`. Für jedes Bild summiert die Analyse die RGB-Komponenten aller Pixel und teilt die drei Summen ganzzahlig durch die Pixelzahl. Fehlende oder unlesbare Bilder erhalten eine Ungültig-Markierung.
