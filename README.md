@@ -32,6 +32,10 @@ Die Datenbank enthält Dateipfade und Bildmerkmale. Die Fotos müssen am gespeic
 
 Die Handbücher und die [archivierte Website](archive/homepage/index.html) lassen sich nach dem Klonen direkt im Browser öffnen. Auf der archivierten Website sind die alte Kontaktadresse entfernt und externe Links deaktiviert. Die Angaben zu Systemanforderungen und Downloads stammen aus dem Jahr 2010.
 
+### Lokales Projektarchiv
+
+Im Projektstamm kann zusätzlich der Ordner `MosaicIt-Archiv/` liegen. Seine `README.md` beschreibt die historischen Pakete, Testdaten und Originale. Git ignoriert den gesamten Ordner. Er fehlt daher in einem frischen Klon und muss separat gesichert werden. Beim Weitergeben einer Kopie des Arbeitsordners das Privatarchiv auslassen.
+
 ## Lizenz
 
 MosaicIt! wurde von Benjamin Caspari entwickelt. Der Text der GNU General Public License, Version 2, steht in [COPYING](COPYING). Die [Quelltextvorlage](doc/header.txt) nennt Version 2. Der [Info-Dialog](aboutdlg.ui) und das [englische Handbuch](doc/end-user/html/engl/chapter6.html) nennen Version 2 oder eine spätere Version. Diese Angaben sind vor einer neuen Veröffentlichung zu klären.

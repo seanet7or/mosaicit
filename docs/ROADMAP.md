@@ -13,7 +13,9 @@ Die [Build-Anleitung für Windows](BUILD.md) beschreibt die Voraussetzungen und 
 3. **Mosaik vergleichen.** Für einen kleinen Satz einfarbiger Kacheln Quellbild, Reihenfolge, Kachelmaße, Anzahl, Beschnitt, Überblendung, Mindestabstand und Wiederholungsgrenze festhalten. Erwartete Kacheln und Ausgabegröße prüfen. Historische Beispielbilder zusätzlich visuell vergleichen, soweit Motiv und Einstellungen bekannt sind. Bei unbekannten Parametern dienen sie nur der Orientierung. Für spätere Vergleiche Laufzeit und maximalen Speicherbedarf auf demselben Rechner erfassen.
 4. **Fehler und Abbruch prüfen.** Bei leerer Datenbank, einem einzigen Bild, unerfüllbaren Kachelregeln, ungültigem Ziel und Abbruch per Esc oder Fensterkreuz muss der Zustand nachvollziehbar sein. Vorhandene Zieldateien besonders schützen. [NewDatabaseDlg](../newdatabasedlg.cpp) öffnet das Ziel bereits vor dem Aufbau zum Schreiben und entfernt es wieder. Überschreiben und Abbruch deshalb ausschließlich mit entbehrlichen Testdateien prüfen. Den Dialog für ein Ersatzziel im [Render-Thread](../rendermosaicthread.cpp) auf sichere Ausführung im GUI-Thread prüfen.
 
-**Abschlusskriterium** ist ein wiederholbarer Durchlauf von der Installation der Werkzeuge bis zur geöffneten Ausgabedatei. Ein Prüfprotokoll hält für jeden Fall Soll, Ist und Abweichungen fest. Ein möglicher Datenverlust hat Vorrang vor neuen Funktionen. Private Fotos und Datenbanken bleiben außerhalb des Repositorys.
+**Abschlusskriterium** ist ein wiederholbarer Durchlauf von der Installation der Werkzeuge bis zur geöffneten Ausgabedatei. Ein Prüfprotokoll hält für jeden Fall Soll, Ist und Abweichungen fest. Ein möglicher Datenverlust hat Vorrang vor neuen Funktionen.
+
+Für lokale Vergleiche liegen die historische Datenbank und die Referenzbilder unter `MosaicIt-Archiv/snapshots/testdata/`, die Fotos unter `MosaicIt-Archiv/freephotos/`. Git ignoriert das gesamte [lokale Projektarchiv](../README.md#lokales-projektarchiv). Für Tests nur mit Kopien arbeiten.
 
 ## Schritt 4 – Optionen für die Modernisierung
 
