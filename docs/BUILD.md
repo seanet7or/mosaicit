@@ -1,10 +1,70 @@
 # MosaicIt! unter Windows bauen und prüfen
 
-Der letzte untersuchte Programmstand ist `1be81f0` vom 5. Januar 2017. Die folgenden Schritte rekonstruieren die Windows-Konfiguration aus den Projektdateien. **Ein erfolgreicher Neubau und ein Testlauf stehen noch aus.** Das Repository enthält für diesen Stand keine automatisierte Testsuite.
+## Geprüfte Windows-x64-Umgebung
+
+Am 29. Dezember 2026 wurde auf Windows 11 Pro x64 der eigenständige [Qt-Umgebungstest](../tests/qt-smoke/CMakeLists.txt) mit C++17 in Debug und Release gebaut und ausgeführt. **MosaicIt! selbst ist noch nicht auf Qt 6 portiert.** Die folgenden CMake-Befehle beziehen sich ausschließlich auf das Testprojekt.
+
+| Werkzeug | Geprüfte Version und Ort auf der Entwicklungs-VM |
+| --- | --- |
+| Visual Studio Build Tools 2022 | 17.14.47 unter `C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools` |
+| MSVC v143 | Toolset 14.44.35207, Compiler 19.44.35230, Host und Ziel x64 |
+| Windows 11 SDK | `C:\Program Files (x86)\Windows Kits\10`, ausgewählte Version `10.0.26100.0` |
+| CMake, CTest und Ninja | CMake/CTest 3.31.6-msvc6 und Ninja 1.12.1 unter `Common7\IDE\CommonExtensions\Microsoft\CMake` in den Build Tools |
+| Qt Desktop | 6.12.1, MSVC 2022 x64 unter `C:\development\tools\Qt\6.12.1\msvc2022_64` |
+| Qt Creator | 21.0.1 unter `C:\development\tools\Qt\Tools\QtCreator\bin\qtcreator.exe` |
+| Qt-Werkzeuge | Designer, Linguist, Assistant, `lrelease`, `qhelpgenerator` und `windeployqt` im Verzeichnis `bin` des Desktop-SDK |
+
+Die [Build Tools](https://learn.microsoft.com/en-us/visualstudio/install/workload-component-id-vs-build-tools?view=vs-2022) enthalten die C++-Desktopwerkzeuge, den Compiler für x64/x86, die CMake-Komponente und das Windows SDK. Qt und Qt Creator stammen aus den offiziellen [Qt-Binärpaketen für MSVC x64](https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6121/qt6_6121_msvc2022_64/qt.qt6.6121.win64_msvc2022_64/) und den [Creator-Paketen](https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/tools_qtcreator_gui/qt.tools.qtcreator_gui/). Die Archive wurden mit SHA-256 geprüft und direkt entpackt. Updates erfolgen manuell. Das Qt Maintenance Tool verwaltet diese Installation nicht.
+
+### Umgebung aktivieren
+
+Im Windows-Startmenü unter **Qt 6.12.1 (MSVC 2022 x64)** die Konsole **MosaicIt x64** öffnen. Alternativ aus PowerShell eine eigene Eingabeaufforderung starten.
+
+```powershell
+cmd.exe /d /k C:\development\tools\Qt\MosaicIt-x64.cmd
+```
+
+Dieses lokale Skript lädt `VsDevCmd.bat` für x64 und setzt `QTDIR`, `CMAKE_PREFIX_PATH` und `PATH` nur in dieser Sitzung. Der globale Suchpfad und die Android-Werkzeuge bleiben unverändert. In Qt Creator ist das Kit **Desktop Qt 6.12.1 MSVC2022 64bit** mit Ninja und dem CMake der Build Tools registriert. Seine Erkennung wurde mit einem frischen Profil geprüft.
+
+Auf anderen Rechnern eine x64-Entwicklerkonsole für Visual Studio 2022 mit CMake ab 3.25 und Ninja verwenden. `CMAKE_PREFIX_PATH` auf das Verzeichnis des passenden Qt-6.12-Desktop-Kits setzen. Die Testkonfiguration benötigt Core, Gui, Widgets, Test und LinguistTools.
+
+### Umgebungstest wiederholen
+
+Die folgenden Befehle im Projektstamm in der aktivierten Konsole ausführen. Für beide Tests wird eine interaktive Windows-Sitzung benötigt. Das Fenster schließt sich selbst.
+
+```bat
+cmake -S tests\qt-smoke -B build\qt-smoke -G "Ninja Multi-Config"
+cmake --build build\qt-smoke --config Release --parallel 2
+ctest --test-dir build\qt-smoke -C Release -V
+cmake --build build\qt-smoke --config Debug --parallel 2
+ctest --test-dir build\qt-smoke -C Debug -V
+```
+
+Erwartet werden pro Konfiguration `QPA=windows`, `PASS phase31_smoke` und ein bestandener CTest. Der [Testcode](../tests/qt-smoke/main.cpp) prüft die x64-Architektur, die Qt-Laufzeit, die erzeugte Oberfläche, Metaobjekte und Ressourcen, die Anzeige auf einem Monitor sowie einen JPEG-Schreib- und Lesetest mit zwei Farbproben. Mit `dumpbin /headers` wurde für beide EXE-Dateien `8664 machine (x64)` bestätigt.
+
+### Weitere Ergebnisse der Erstprüfung auf der VM
+
+- `uic` verarbeitete alle zehn vorhandenen Dialoge, `rcc` die Logo-Ressource und `rc.exe` das Windows-Symbol.
+- `lrelease` erzeugte 192 abgeschlossene Übersetzungen. `qhelpgenerator` erzeugte aus Kopien der deutschen und englischen Hilfsprojekte je eine `.qch` und eine `.qhc`.
+- Das Release-Testprogramm startete nach `windeployqt --release --no-compiler-runtime --no-translations` auch mit einem auf die Windows-Systemverzeichnisse beschränkten Suchpfad. Die MSVC-Laufzeit war bereits installiert. Ein Test auf einem separaten Zielrechner steht aus.
+- CMake meldete fehlende optionale Vulkan-Header. Der Widgets-Test lief ohne Vulkan.
+
+### Fehler C1902 in einer eingeschränkten Build-Umgebung
+
+Bei der ersten Compilerprüfung in einer Sandbox scheiterte der MSVC-Programmdatenbank-Manager mit C1902. Der reguläre Build in der Windows-Entwicklungsumgebung lief durch. In der Sandbox gelang der x64-Debug-Build mit eingebetteten Debug-Informationen in einem eigenen Build-Verzeichnis.
+
+```bat
+cmake -S tests\qt-smoke -B build\qt-smoke-embedded -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded
+cmake --build build\qt-smoke-embedded --parallel 2
+```
+
+## Historische Projektdateien für Qt 5
+
+Dieser Abschnitt rekonstruiert den Stand `1be81f0` vom 5. Januar 2017. Die Befehle für Qt 5 setzen eine separate historische Umgebung voraus. Auf der aktuellen VM ist Qt 6 eingerichtet.
 
 Für den ersten Versuch eignet sich die Visual-Studio-Lösung, wenn die historische Umgebung verfügbar ist. Das qmake-Projekt enthält noch zwei Verweise auf gelöschten Programmcode. Die [Architektur](ARCHITEKTUR.md) beschreibt den Ablauf und die bekannten Risiken.
 
-## 1. Umgebung prüfen
+### 1. Historische Umgebung prüfen
 
 Die Beispiele verwenden Windows PowerShell ab 5.1 im Projektstamm. Für die Build-Schritte eine **x64-Entwicklerumgebung für Visual Studio 2015** mit C++-Werkzeugen, Windows SDK und passend gebautem Qt einrichten. Eine PowerShell aus der entsprechenden Entwickler-Eingabeaufforderung übernimmt deren Umgebung.
 
@@ -27,9 +87,9 @@ $files | Where-Object { -not (Test-Path -LiteralPath $_ -PathType Leaf) }
 
 In `1be81f0` fehlen `debug.h` und `debug.cpp` aus `HEADERS` bzw. `SOURCES`. Commit `e498046` entfernte das Protokollfenster. Seine alten Dateien sollten nicht zurückkopiert werden. `gfx_work/mosaicit_logo2.png` und `qt.conf` fehlen ebenfalls, stehen aber nur in `OTHER_FILES`.
 
-## 2. Einen Build-Weg wählen
+### 2. Einen historischen Build-Weg wählen
 
-### Visual Studio mit dem historischen Verzeichnislayout
+#### Visual Studio mit dem historischen Verzeichnislayout
 
 Die Lösung führt die gelöschten Debug-Dateien nicht auf. Die Bibliotheken stehen mit absoluten Pfaden im Projekt. Die Include-Pfade beginnen mit `..\..\..\qt`. `QTDIR` allein genügt daher bei einer abweichenden Installation nicht. Die zusätzlichen Suchpfade für MySQL und PostgreSQL verweisen auf eine frühere Entwicklungsumgebung. Die Bilddatenbank verwendet Qt-Dateistreams.
 
@@ -49,7 +109,7 @@ if ($LASTEXITCODE -ne 0) { throw 'MSBuild ist fehlgeschlagen.' }
 Get-Item .\release\MosaicIt.exe
 ```
 
-### qmake in einem separaten Verzeichnis
+#### qmake in einem separaten Verzeichnis
 
 Für einen ersten Versuch mit einem passenden Qt-5-MSVC-Kit lassen sich die beiden veralteten Einträge nach dem Einlesen des Projekts über `-after` entfernen. Das ändert die Projektdatei auf der Festplatte nicht. Vorher mit `qmake.exe -v` und `Get-Command nmake.exe` die aktive Umgebung prüfen.
 
@@ -68,7 +128,7 @@ try {
 }
 ```
 
-## 3. Laufzeit, Übersetzung und Hilfe
+### 3. Historische Laufzeit, Übersetzung und Hilfe
 
 Für den Test die **neu gebaute** `MosaicIt.exe` in einen leeren Testordner kopieren. Die Qt-Laufzeit aus demselben Kit bereitstellen. Bei dynamischem Qt unter Windows gehören dazu insbesondere die passend gebauten Qt-DLLs, `platforms\qwindows.dll` und JPEG-Unterstützung, üblicherweise `imageformats\qjpeg.dll`. Wenn die Oberfläche startet, aber JPEG-Bilder fehlen, auch das eingebettete Logo und das JPEG-Plugin prüfen.
 
@@ -95,7 +155,7 @@ try {
 
 Alle vier Dateien (`.qch` und `.qhc` pro Sprache) in `help` neben der EXE ablegen. [starthelp/main.cpp](../starthelp/main.cpp) sucht auf Deutsch nach `doc_de.qhc`, sonst nach `doc_en.qhc` und bei fehlender Datei nach `docengl.qhc`. Die vorhandene englische Sammlung wird über diesen Rückfall geladen. Ohne die Generatoren sind die [deutsche](../doc/end-user/html/ger/overview.html) und [englische](../doc/end-user/html/engl/overview.html) HTML-Hilfe direkt lesbar.
 
-## 4. Erster kontrollierter Funktionstest
+## Erster kontrollierter Funktionstest der Anwendung nach dem Portieren
 
 Jeden Durchlauf in einem neuen Testordner durchführen. **Nur neue Zieldateien wählen.** Der Dialog für eine neue Datenbank öffnet die Datei bereits vor dem Einlesen der Bilder zum Schreiben und entfernt sie wieder. Die Dialoge merken sich frühere Pfade und Optionen.
 

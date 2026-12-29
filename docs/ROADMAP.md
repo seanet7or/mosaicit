@@ -6,7 +6,9 @@ Die Schritte 1 und 2 betreffen die Bereinigung des Altbestands und die Dokumenta
 
 ## Schritt 3 – Bestehende Anwendung bauen und prüfen
 
-Die [Build-Anleitung für Windows](BUILD.md) beschreibt die Voraussetzungen und Befehle. Für den Vergleich mit späteren Versionen sind vier Ergebnisse wichtig.
+**Schritt 3.1 ist abgeschlossen.** Der [Umgebungstest](../tests/qt-smoke/CMakeLists.txt) läuft mit MSVC 2022 und Qt 6.12.1 für Windows x64 in Debug und Release. Die [Build-Anleitung](BUILD.md) dokumentiert die geprüften Werkzeuge und Befehle.
+
+In Schritt 3.2 folgt der erste Build der Anwendung mit CMake und Qt 6. Für den Vergleich mit späteren Versionen sind vier Ergebnisse wichtig.
 
 1. **Build wiederholen können.** Qt-Version, Compiler, Architektur, Befehle und benötigte Plugins dokumentieren. Das [Visual-Studio-Projekt](../MosaicIt.vcxproj) enthält feste Pfade für Qt 5.7 und MSVC 2015 x64. Im [qmake-Projekt](../MosaicIt.pro) stehen noch Verweise auf entfernte Debug-Dateien. Die für den gewählten Build nötigen Korrekturen getrennt von Funktionsänderungen halten. Aus einem frischen Arbeitsverzeichnis bauen und die Anwendung auch aus einem anderen Verzeichnis mit Leerzeichen starten.
 2. **Datenbank lesen und schreiben.** Eine Kopie einer historischen `.mib` im Format MIDB 1.0 mit [PictureDatabase](../picturedatabase.cpp) und [PictureInfo](../pictureinfo.cpp) einlesen. Anzahl, Dateinamen, Farben und Maße stichprobenartig prüfen. Alte absolute Pfade nur in einer Testkopie anpassen. Mit selbst erzeugten Bildern zusätzlich eine Datenbank anlegen, erneut öffnen und nach einer Änderung aktualisieren. Fehlende, doppelte und unlesbare Bilder getrennt testen.

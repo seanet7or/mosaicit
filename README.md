@@ -10,7 +10,7 @@ Die drei Bilder stammen von der [Homepage zu Version 1.0](archive/homepage/index
 
 ## Aktueller Stand
 
-Der letzte Programmstand stammt vom 5. Januar 2017 (`1be81f0`). Das Projekt wird wieder aufgenommen. **Ein aktueller Build und ein Funktionstest stehen noch aus.** Der nächste Schritt ist ein reproduzierbarer Windows-Build. Die [Build-Anleitung](docs/BUILD.md) beschreibt die Voraussetzungen, bekannte Hindernisse und einen ersten Test mit zwei selbst erstellten Bildern.
+Der letzte Programmstand stammt vom 5. Januar 2017 (`1be81f0`). Die Windows-x64-Umgebung mit MSVC 2022 und Qt 6.12.1 hat den [separaten Umgebungstest](tests/qt-smoke/CMakeLists.txt) in Debug und Release bestanden. **Der Build von MosaicIt! selbst steht noch aus.** Die [Build-Anleitung](docs/BUILD.md) beschreibt die getestete Umgebung, die historischen Projekte und einen ersten Funktionstest mit zwei selbst erstellten Bildern.
 
 ## So entsteht ein Mosaik
 

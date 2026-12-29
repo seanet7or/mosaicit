@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+- Einen eigenständigen [Umgebungstest für Windows x64](tests/qt-smoke/CMakeLists.txt) hinzugefügt. Er prüft Qt Widgets, Ressourcen und JPEG mit MSVC 2022 und Qt 6.12 in Debug und Release.
 - Die historische Homepage mit den drei Beispielbildern unter [archive/homepage](archive/homepage/index.html) aufgenommen. Die Archivfassung enthält Bildbeschreibungen, einen Hinweis auf das Jahr 2010 und keine aktiven externen Links oder persönliche Kontaktadresse.
 - Den GPL-v2-Lizenztext aus der ursprünglichen Distribution als [COPYING](COPYING) ergänzt.
 - [Build-Anleitung](docs/BUILD.md), [Architekturbeschreibung](docs/ARCHITEKTUR.md) und [Roadmap](docs/ROADMAP.md) erstellt. Die Roadmap ordnet die 55 Einträge der damaligen Aufgabenliste ein.

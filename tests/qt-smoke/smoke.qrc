@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/phase31">
+        <file alias="form.ui">smoke_window.ui</file>
+    </qresource>
+</RCC>
